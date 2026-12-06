@@ -14,10 +14,8 @@ create table if not exists public.admins (
 );
 alter table public.admins enable row level security;
 drop policy if exists "Admins can view admin list" on public.admins;
-create policy "Admins can view admin list" on public.admins
-  for select to authenticated using (exists (
-    select 1 from public.admins a where a.user_id = auth.uid()
-  ));
+create policy "Admins can view own admin row" on public.admins
+  for select to authenticated using (user_id = auth.uid());
 
 -- Only admins can change verification. The function checks admin membership server-side.
 create or replace function public.set_member_verified(member_id uuid, verified boolean)
