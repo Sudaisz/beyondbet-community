@@ -14,6 +14,7 @@ create table if not exists public.admins (
 );
 alter table public.admins enable row level security;
 drop policy if exists "Admins can view admin list" on public.admins;
+drop policy if exists "Admins can view own admin row" on public.admins;
 create policy "Admins can view own admin row" on public.admins
   for select to authenticated using (user_id = auth.uid());
 
@@ -36,6 +37,7 @@ grant execute on function public.set_member_verified(uuid, boolean) to authentic
 
 -- Users can edit only their own public profile fields. Verification is intentionally excluded.
 revoke update on public.profiles from authenticated;
+grant select on public.profiles to anon, authenticated;
 grant update (display_name, bio, avatar_url) on public.profiles to authenticated;
 grant select on public.admins to authenticated;
 
